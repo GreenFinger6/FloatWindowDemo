@@ -56,10 +56,10 @@ class GeneralSettingsFragment : Fragment() {
             val countStr = binding.editRoleCount.text.toString()
             val count = countStr.toIntOrNull() ?: 0
 
-            if (count in 1..26) {
+            if (count in 1..50) {
                 generateRoleList(count)
             } else {
-                Toast.makeText(requireContext(), "最多支持26个角色", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "最多支持50个角色", Toast.LENGTH_SHORT).show()
             }
         }
 
