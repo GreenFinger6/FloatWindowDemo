@@ -61,11 +61,11 @@ class GameManager(context: Context) {
                     // 神秘商店
                     secretShop()
 
-                    // 分解装备
-                    decomposeBag()
-
                     // 领取邮件
                     claimMail()
+
+                    // 分解装备
+                    decomposeBag()
 
                     updateStatus("角色${countHero + 1}:${roleList[countHero].dailyTask}任务完成, 准备切换角色")
 
