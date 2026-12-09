@@ -248,7 +248,7 @@ class GameManager(context: Context) {
         // 开始向下滑动
         while (tmp >= 5){
             // 下移到下一栏角色
-            AutomationService.instance?.swipe(Pair(623f, 508f), Pair(623f, 100f), 1000)
+            AutomationService.instance?.swipe(Pair(702f, 576f), Pair(702f, 159f))
             tmp -= 5
         }
         delay(UI_CD*4)
