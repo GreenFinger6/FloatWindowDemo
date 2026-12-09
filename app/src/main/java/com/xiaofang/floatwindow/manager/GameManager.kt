@@ -58,6 +58,9 @@ class GameManager(context: Context) {
                     // 当前角色战斗结束
                     Log.i(TAG,"角色${countHero+1}战斗结束")
 
+                    // 最后一个角色速通哥布林金库
+                    if(countHero == roleList.size-1) rushGoblinVault()
+
                     // 神秘商店
                     secretShop()
 
@@ -438,6 +441,34 @@ class GameManager(context: Context) {
         Log.i(TAG, "点击领取邮件")
         AutomationService.instance?.click(loc)
         return true
+    }
+
+    /**
+     * 速通哥布林金库
+     */
+    suspend fun rushGoblinVault(): Boolean{
+        Log.i(TAG, "速通哥布林金库")
+        updateStatus("速通哥布林金库")
+
+        // 循环寻找背包图标
+        while (true) {
+            // 尝试返回
+            AutomationService.instance?.performBack()
+            // 给 UI 反应时间
+            delay(1200L)
+            val frame = ScreenCaptureManager.frameFlow.first()
+            try {
+                val foundMenu = OpencvUtil.findInFrame(frame,Dungeon.TPL_TASK_MENU)
+                if (foundMenu != null) {
+                    Log.d(TAG, "检测到委托图标")
+                    break // 菜单已开，跳出循环
+                }
+            } finally {
+                frame.recycle()
+            }
+        }
+
+        return SequenceClicker.runSequence(Dungeon.rushGoblinVault)
     }
 
     /**

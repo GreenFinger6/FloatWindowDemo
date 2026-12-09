@@ -132,6 +132,9 @@ object Dungeon {
     const val TPL_CLOSE = "button_close"     // 关闭
     const val TPL_TASK_MENU = "button_task"            // 委托菜单
     const val TPL_DAILY_DUNGEON = "buttonDailyDungeon"   // 日常地下城
+    const val TPL_GOBLIN_VAULT = "button_goblin_vault"   // 哥布林金库
+    const val TPL_RUSH = "button_rush"   // 速通
+    const val TPL_RUSH_1 = "button_rush1"   // 一键速通
     const val TPL_DUNGEON_MYSTERY = "button_dungeon_mystery"       // 多维秘境
     const val TPL_DUNGEON = "button_dungeon"    // 深渊
     const val TPL_WARRIOR_DUNGEON = "warrior_dungeon"    // 勇士地下城
@@ -192,7 +195,10 @@ object Dungeon {
         TPL_DUNGEON,
         TPL_WARRIOR_DUNGEON,
         TPL_ADVENTURE,
-        TPL_STATE_INSUFFICIENT
+        TPL_STATE_INSUFFICIENT,
+        TPL_GOBLIN_VAULT,
+        TPL_RUSH,
+        TPL_RUSH_1
     )
 
     // 进入多维秘境
@@ -245,5 +251,13 @@ object Dungeon {
     val repairEquipment = listOf(
         TPL_REPAIR_EQUIP,
         TPL_REPAIR_EQUIP1
+    )
+
+    // 速通哥布林金库
+    val rushGoblinVault = listOf(
+        TPL_TASK_MENU,
+        TPL_GOBLIN_VAULT,
+        TPL_RUSH,
+        TPL_RUSH_1
     )
 }
