@@ -2,6 +2,7 @@ package com.xiaofang.floatwindow.service
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.content.Intent
 import android.graphics.Path
 import android.view.accessibility.AccessibilityEvent
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -20,7 +21,7 @@ class AutomationService : AccessibilityService() {
         instance = this
     }
 
-    override fun onUnbind(intent: android.content.Intent?): Boolean {
+    override fun onUnbind(intent: Intent?): Boolean {
         instance = null
         return super.onUnbind(intent)
     }
@@ -82,12 +83,23 @@ class AutomationService : AccessibilityService() {
     }
 
     /**
-     * 在屏幕上执行滑动/拖动
+     * 在屏幕上执行滑动/拖动（支持 Ease-Out 缓动及“踩刹车”防惯性飘移机制）
      * @param start 滑动起始坐标
      * @param end 滑动结束坐标
-     * @param duration 滑动持续时间（毫秒），默认 500ms。时间越短速度越快。
+     * @param duration 滑动持续时间（毫秒），默认 500ms。
+     * @param withBrake 是否在滑动结束后在终点自动轻触一下“踩刹车”打断惯性滚动，默认 true。
      */
-    suspend fun swipe(start: Pair<Float, Float>, end: Pair<Float, Float>, duration: Long = 500L): Boolean =
+    suspend fun swipe(start: Pair<Float, Float>, end: Pair<Float, Float>, duration: Long = 500L, withBrake: Boolean = true): Boolean {
+        val success = swipeInternal(start, end, duration)
+        if (success && withBrake) {
+            // 刹车机制：滑动结束后在终点轻触一下，瞬间打断惯性滚动/Fling
+            kotlinx.coroutines.delay(60L)
+            click(end, 15L)
+        }
+        return success
+    }
+
+    private suspend fun swipeInternal(start: Pair<Float, Float>, end: Pair<Float, Float>, duration: Long): Boolean =
         suspendCancellableCoroutine { continuation ->
 
             val metrics = resources.displayMetrics
@@ -114,6 +126,25 @@ class AutomationService : AccessibilityService() {
                 }
             }, null)
         }
+
+    /**
+     * 根据包名打开指定应用
+     */
+    fun openApp(packageName: String): Boolean {
+        return try {
+            val intent = packageManager.getLaunchIntentForPackage(packageName)
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                true
+            } else {
+                false
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
 
     /**
     * 模拟按下系统返回键
