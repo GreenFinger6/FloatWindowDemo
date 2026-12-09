@@ -250,8 +250,9 @@ class GameManager(context: Context) {
             // 下移到下一栏角色
             AutomationService.instance?.swipe(Pair(702f, 576f), Pair(702f, 159f))
             tmp -= 5
+            delay(UI_CD)
         }
-        delay(UI_CD*4)
+        delay(UI_CD)
 
         // 选择对应角色
         val heroButton = Dungeon.Buttons.SelectHeroList[tmp]
