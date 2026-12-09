@@ -60,7 +60,8 @@ class AutomationService : AccessibilityService() {
                 if (continuation.isActive) continuation.resume(true)
             }
             override fun onCancelled(gestureDescription: GestureDescription?) {
-                android.util.Log.e("Automation", "点击被取消: 可能是由于物理触摸冲突或系统拦截")
+                android.util.Log.e("Automation", "点击被取消: 可能是由于物理触摸冲突，触发防长按安全释放")
+                sendSafetyRelease()
                 if (continuation.isActive) continuation.resume(false)
             }
         }, null)
@@ -125,10 +126,31 @@ class AutomationService : AccessibilityService() {
                     if (continuation.isActive) continuation.resume(true)
                 }
                 override fun onCancelled(gestureDescription: GestureDescription?) {
+                    android.util.Log.e("Automation", "滑动被取消: 可能是由于物理触摸冲突，触发防长按安全释放")
+                    sendSafetyRelease()
                     if (continuation.isActive) continuation.resume(false)
                 }
             }, null)
         }
+
+    /**
+     * 发送一个极短的安全释放手势（在 (0,0) 位置触发 10ms 点击），
+     * 用于在手势被误触打断（onCancelled）时强行向系统注入 ACTION_UP，防止目标应用陷入持续长按状态。
+     */
+    private fun sendSafetyRelease() {
+        try {
+            val path = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(0f, 0f)
+            }
+            val safetyGesture = GestureDescription.Builder()
+                .addStroke(GestureDescription.StrokeDescription(path, 0, 10L))
+                .build()
+            dispatchGesture(safetyGesture, null, null)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 
     /**
      * 根据包名打开指定应用
