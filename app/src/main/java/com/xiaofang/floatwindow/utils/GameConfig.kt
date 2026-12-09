@@ -6,6 +6,11 @@ package com.xiaofang.floatwindow.utils
 // 定义一个简单的区域数据类
 data class RectArea(val x1: Float, val y1: Float, val x2: Float, val y2: Float)
 
+// 应用及游戏配置
+object AppConfig {
+    const val PACKAGE_NAME_GAME = "com.tencent.tmgp.sgame"
+}
+
 // 拍卖行相关常量
 object Auction {
     // 1. 按钮中心坐标 (x, y)

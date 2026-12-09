@@ -11,6 +11,11 @@
     <!-- 申请安装权限 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Android 11+ (API 30+) 软件包可见性声明：允许查询和启动指定游戏包名 -->
+    <queries>
+        <package android:name="com.tencent.tmgp.dnf" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

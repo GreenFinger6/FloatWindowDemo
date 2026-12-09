@@ -4,7 +4,10 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.Intent
 import android.graphics.Path
+import android.net.Uri
+import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.opencv.core.Point
 import kotlin.coroutines.resume
@@ -136,14 +139,93 @@ class AutomationService : AccessibilityService() {
             if (intent != null) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
+                android.util.Log.d("Automation", "成功发起打开应用请求: $packageName")
                 true
             } else {
+                android.util.Log.e("Automation", "打开应用失败：未找到包名 $packageName 的启动意图（请确认该应用是否已安装）")
                 false
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.e("Automation", "打开应用异常 ($packageName): ${e.message}", e)
             false
         }
+    }
+
+    /**
+     * 根据包名关闭指定应用（通过无障碍服务打开系统应用详情页并自动点击“强行停止”）
+     */
+    suspend fun closeApp(packageName: String): Boolean {
+        return try {
+            // 1. 打开系统设置中的应用详情页
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:$packageName")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+
+            // 2. 等待设置页面打开
+            kotlinx.coroutines.delay(1200L)
+
+            // 3. 利用无障碍节点查找“强行停止”或“结束运行”按钮并点击
+            val rootNode = rootInActiveWindow
+            if (rootNode == null) {
+                android.util.Log.e("Automation", "关闭应用失败：无法获取当前活动的无障碍窗口根节点")
+                return false
+            }
+
+            val stopNode = findNodeByText(rootNode, "强行停止") ?: findNodeByText(rootNode, "结束运行")
+            if (stopNode != null && stopNode.isClickable) {
+                stopNode.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                android.util.Log.d("Automation", "已点击强行停止按钮")
+                kotlinx.coroutines.delay(600L)
+
+                // 4. 处理弹出的确认对话框（点击“确定”或再次“强行停止”）
+                val confirmRoot = rootInActiveWindow
+                if (confirmRoot != null) {
+                    val confirmNode = findNodeByText(confirmRoot, "确定") ?: findNodeByText(confirmRoot, "强行停止")
+                    confirmNode?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    android.util.Log.d("Automation", "已确认强行停止弹窗")
+                }
+
+                // 5. 关闭设置页并返回主页面/桌面
+                kotlinx.coroutines.delay(600L)
+                performGlobalAction(GLOBAL_ACTION_HOME)
+                true
+            } else {
+                android.util.Log.w("Automation", "未找到可点击的强行停止按钮（可能应用已经处于关闭状态）")
+                false
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("Automation", "关闭应用异常 ($packageName): ${e.message}", e)
+            false
+        }
+    }
+
+    /**
+     * 递归遍历无障碍节点树，查找包含指定文本的节点。
+     * 如果匹配的节点本身不可点击，会自动向上寻找其最近的、可点击的父节点返回。
+     *
+     * @param node 当前遍历的根节点
+     * @param text 要搜索的目标文本
+     * @return 匹配的目标节点或其可点击父节点，未找到返回 null
+     */
+    private fun findNodeByText(node: AccessibilityNodeInfo, text: String): AccessibilityNodeInfo? {
+        if (node.text != null && node.text.toString().contains(text)) {
+            if (node.isClickable) return node
+            // 如果自身不可点击，尝试返回其可点击的父节点
+            var parent = node.parent
+            while (parent != null) {
+                if (parent.isClickable) return parent
+                parent = parent.parent
+            }
+            return node
+        }
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = findNodeByText(child, text)
+            if (found != null) return found
+        }
+        return null
     }
 
     /**
