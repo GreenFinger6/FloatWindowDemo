@@ -96,9 +96,11 @@ class AutomationService : AccessibilityService() {
     suspend fun swipe(start: Pair<Float, Float>, end: Pair<Float, Float>, duration: Long = 500L, withBrake: Boolean = true): Boolean {
         val success = swipeInternal(start, end, duration)
         if (success && withBrake) {
-            // 刹车机制：滑动结束后在终点轻触一下，瞬间打断惯性滚动/Fling
+            // 刹车机制：滑动结束后在起点和终点的中点轻触一下，瞬间打断惯性滚动/Fling
             kotlinx.coroutines.delay(60L)
-            click(end, 15L)
+            val midX = (start.first + end.first) / 2f
+            val midY = (start.second + end.second) / 2f
+            click(midX, midY, 15L)
         }
         return success
     }

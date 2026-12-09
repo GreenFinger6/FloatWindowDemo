@@ -250,7 +250,7 @@ class GameManager(context: Context) {
             // 下移到下一栏角色
             AutomationService.instance?.swipe(Pair(702f, 576f), Pair(702f, 159f))
             tmp -= 5
-            delay(UI_CD*2)
+            delay(UI_CD)
         }
         delay(UI_CD)
 
