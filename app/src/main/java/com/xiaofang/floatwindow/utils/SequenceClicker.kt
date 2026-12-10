@@ -44,7 +44,7 @@ object SequenceClicker {
             try {
                 // 2. 并行（逻辑上）检测当前目标和上一步目标
                 val currentLoc = OpencvUtil.findInFrame(bitmap, target)
-                val prevLoc = if (isDisappear && prevTarget != null) OpencvUtil.findInFrame(bitmap, prevTarget) else null
+                val prevLoc = if (prevTarget != null) OpencvUtil.findInFrame(bitmap, prevTarget) else null
 
                 when {
                     // A. 贪婪匹配：当前目标出现了
@@ -60,7 +60,6 @@ object SequenceClicker {
                                 delay(500L) // 步骤间冷却
                             }
                         }else{
-                            // 快速点击模式
                             index++
                             delay(2000L) // 步骤间冷却
                         }

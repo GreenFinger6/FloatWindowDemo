@@ -468,7 +468,7 @@ class GameManager(context: Context) {
             }
         }
 
-        return SequenceClicker.runSequence(Dungeon.rushGoblinVault)
+        return SequenceClicker.runSequence(Dungeon.rushGoblinVault, false)
     }
 
     /**
