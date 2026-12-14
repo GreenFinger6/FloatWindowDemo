@@ -140,18 +140,20 @@ class AutomationService : AccessibilityService() {
      * 用于在手势被误触打断（onCancelled）时强行向系统注入 ACTION_UP，防止目标应用陷入持续长按状态。
      */
     private fun sendSafetyRelease() {
-        try {
-            val path = Path().apply {
-                moveTo(0f, 0f)
-                lineTo(0f, 0f)
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            try {
+                val path = Path().apply {
+                    moveTo(0f, 0f)
+                    lineTo(0f, 0f)
+                }
+                val safetyGesture = GestureDescription.Builder()
+                    .addStroke(GestureDescription.StrokeDescription(path, 0, 10L))
+                    .build()
+                dispatchGesture(safetyGesture, null, null)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-            val safetyGesture = GestureDescription.Builder()
-                .addStroke(GestureDescription.StrokeDescription(path, 0, 10L))
-                .build()
-            dispatchGesture(safetyGesture, null, null)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        }, 100L) // 延迟发送，避开用户真实触摸落下的瞬间并发冲突
     }
 
     /**
