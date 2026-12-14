@@ -138,6 +138,7 @@ object Dungeon {
     const val TPL_DUNGEON_MYSTERY = "button_dungeon_mystery"       // 多维秘境
     const val TPL_DUNGEON = "button_dungeon"    // 深渊
     const val TPL_WARRIOR_DUNGEON = "warrior_dungeon"    // 勇士地下城
+    const val TPL_WARRIOR_DUNGEON1 = "warrior_dungeon1"    // 勇士地下城1
     const val TPL_CONFIRM = "button_confirm"           // 确认
     const val TPL_DUNGEON_SELECT = "button_dungeon1"   // 具体副本选择
     const val TPL_ENTRY_GATE = "button_entry"          // 入场按钮
@@ -194,6 +195,7 @@ object Dungeon {
         TPL_CLAIM_MAIL,
         TPL_DUNGEON,
         TPL_WARRIOR_DUNGEON,
+        TPL_WARRIOR_DUNGEON1,
         TPL_ADVENTURE,
         TPL_STATE_INSUFFICIENT,
         TPL_GOBLIN_VAULT,
@@ -223,6 +225,7 @@ object Dungeon {
     val entryWarriorDungeon = listOf(
         TPL_TASK_MENU,
         TPL_WARRIOR_DUNGEON,
+        TPL_WARRIOR_DUNGEON1,
         TPL_ENTRY_GATE2
     )
 
